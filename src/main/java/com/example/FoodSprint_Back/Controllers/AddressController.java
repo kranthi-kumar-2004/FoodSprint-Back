@@ -1,32 +1,54 @@
 package com.example.FoodSprint_Back.Controllers;
 
-import java.util.List;
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 import com.example.FoodSprint_Back.Entity.Address;
+import com.example.FoodSprint_Back.Entity.User;
 import com.example.FoodSprint_Back.Repositories.AddressRepo;
+import com.example.FoodSprint_Back.Repositories.LoginRepo;
 
 @RestController
-@RequestMapping ("/api")
-@CrossOrigin (origins="*")
+@RequestMapping("/api")
+@CrossOrigin(origins = "*")
 public class AddressController {
+
     @Autowired
-    private AddressRepo repo;
-    @GetMapping("/getAddress/{id}")
-    public List<Address> getAddress(@PathVariable Integer id){
-        return repo.findByUser(id);
-    }
-    @PostMapping("/addAddress")
-    public String addAddress(@RequestBody Address address){
-        repo.save(address);
-        return "Address Added Successfully";
+    private AddressRepo addressRepo;
+
+    @Autowired
+    private LoginRepo userRepo;
+
+    @PostMapping("/add")
+    public ResponseEntity<String> addAddress(@RequestBody Address address) {
+
+        // Check whether user information is provided
+        if (address.getUser() == null ||
+            address.getUser().getUserId() == null) {
+
+            return ResponseEntity.badRequest()
+                    .body("User ID is required");
+        }
+
+        // Fetch existing user
+        Integer userId = address.getUser().getUserId();
+
+        User user = userRepo.findById(userId)
+                .orElse(null);
+
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("User not found");
+        }
+
+        // Associate user with address
+        address.setUser(user);
+
+        // Save address
+        addressRepo.save(address);
+
+        return ResponseEntity.ok("Address added successfully");
     }
 }

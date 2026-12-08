@@ -16,10 +16,10 @@ import lombok.NoArgsConstructor;
 public class User {
     @Id 
     @GeneratedValue (strategy=GenerationType.IDENTITY)
-    private Integer User_id;
-    private String Name;
+    private Integer userId;
+    private String name;
     @Email
-    private String Email;
+    private String email;
     private String password;
-    private long Phone;
+    private Long phone;
 }
