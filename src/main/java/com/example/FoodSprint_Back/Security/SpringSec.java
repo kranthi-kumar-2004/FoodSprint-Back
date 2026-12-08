@@ -8,26 +8,27 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
-@Configuration 
-@EnableWebSecurity 
-
+@Configuration
+@EnableWebSecurity
 public class SpringSec {
+
     @Bean
-    public PasswordEncoder passwordEncoder(){
-        return  new BCryptPasswordEncoder();
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
     }
-    @Bean 
-    public SecurityFilterChain security(HttpSecurity http) throws Exception{
+
+    @Bean
+    public SecurityFilterChain security(HttpSecurity http) throws Exception {
+
         http
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers(
-                    "/api/login",
-                    "/api/register"
-                ).permitAll()
+                .requestMatchers("/api/login", "/api/register").permitAll()
                 .requestMatchers("/api/restaurants/**").permitAll()
+                .requestMatchers("/api/**").permitAll()
                 .anyRequest().authenticated()
             );
-            return http.build();
+
+        return http.build();
     }
 }
