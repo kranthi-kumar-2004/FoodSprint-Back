@@ -12,7 +12,7 @@ import com.example.FoodSprint_Back.Entity.User;
 import com.example.FoodSprint_Back.Repositories.LoginRepo;
 
 @RestController 
-@RequestMapping ("/api")
+@RequestMapping ("/api/food")
 @CrossOrigin (origins="*")
 public class LoginController {
     @Autowired 
